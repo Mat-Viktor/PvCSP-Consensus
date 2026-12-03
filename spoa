@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REAL_SPOA="/Users/viktormatl/miniforge3/envs/ngsid/bin/spoa"
+
+reads=""
+args=("$@")
+i=0
+
+while [ "$i" -lt "${#args[@]}" ]; do
+    a="${args[$i]}"
+
+    case "$a" in
+        -l|-g|-e|-r|-m|-n|-q|-c|--algorithm)
+            i=$((i + 1))
+            ;;
+        -*)
+            ;;
+        *)
+            reads="$a"
+            ;;
+    esac
+
+    i=$((i + 1))
+done
+
+if [ -z "$reads" ]; then
+    echo "spoa wrapper: could not find reads file in arguments: $*" >&2
+    exec "$REAL_SPOA" "$@"
+fi
+
+exec "$REAL_SPOA" "$reads" -l 2 -r 0 -g -8 -e -6
